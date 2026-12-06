@@ -42,17 +42,20 @@ which computer runs which job.
 1. **Join.** Install the app, let it prepare its engine, then paste the join code from your
    group's host and type your name. No email or password. Your computer joins with modest limits (about half of its
    processor, a quarter of its memory, never on battery) and downloads the software that jobs
-   use (Python and PyTorch) from the group's other computers.
-2. **Submit work.** On the **Jobs** page, paste a Python program and choose how much processor,
-   memory or graphics power it needs.
+   use (Python, Node.js and PyTorch) from the group's other computers.
+2. **Submit work.** Open **Run jobs** and write a script in Python, JavaScript or Bash, or run
+   PyTorch. Choose how much processor, memory or graphics power it needs and, if you like, which
+   computers may run it.
 3. **It runs where there is room.** The host picks a computer that is healthy, not too hot,
    plugged in, and within its owner's limits. The job runs inside that computer's sealed engine
    and saves its progress regularly.
 4. **It keeps going.** If that computer becomes overloaded or hot, loses its connection, is
    closed, or its owner presses **Stop everything**, the job continues on another computer from
    its last save. Large jobs can also be split into parts that run on several computers at once,
-   with their results combined automatically.
-5. **Get the result** on the **Jobs** page.
+   with their results combined automatically. The app can choose the number of parts for you, and
+   when some parts fail you can rerun only those.
+5. **Get the result** under **Run jobs**. A desktop notification says when it is done and how many
+   parts succeeded.
 
 ## What you can do with it
 
@@ -69,9 +72,9 @@ which computer runs which job.
 |---|---|
 | **Sharing switch** (top bar) | Pause or resume sharing at any time |
 | **Stop everything** (top bar) | Stops every job on your computer at once; they continue elsewhere |
-| **Resource sharing** | How many cores, how much memory and disk, whether your graphics card is shared, maximum temperature, never on battery |
-| **Home** and **Computers** | Your computer's health and every group computer's live conditions |
-| **Groups** | Invite computers; group owners can remove members and computers |
+| **This PC → Sharing** | How many cores, how much memory and disk, whether your graphics card is shared, maximum temperature, never on battery, pause while you play a game |
+| **Home** and **My group → Computers** | Your computer's health and every group computer's live conditions |
+| **My group → Groups & invites** | Invite computers, choose a backup host; group owners can remove members and computers |
 
 ## Security
 
@@ -80,7 +83,11 @@ which computer runs which job.
   only Ncompute's own job folder is shared with it.
 - **Private groups.** Only computers with a join code can join. The code also carries the
   host's key fingerprint, so your computer connects only to the real host, encrypted (TLS 1.3).
-  Computers in a group talk to each other over encrypted connections with verified keys.
+  Computers in a group talk to each other over encrypted connections with verified keys. The key
+  exchange is post-quantum (X25519 + ML-KEM), so recorded traffic stays private against future
+  quantum computers.
+- **Keys in the security chip.** On Windows computers with a TPM, each computer's identity key
+  lives in the TPM and cannot be copied off the computer.
 - **No passwords to remember.** A computer joins with the join code; the group host creates an
   account for it whose secret stays encrypted on that computer, and it reconnects by itself.
 - **Signed updates.** The app updates itself only with releases signed by the Ncompute
@@ -113,6 +120,10 @@ which computer runs which job.
    - **Get ready.** The job software arrives from your group's computers.
 4. Keep the app open while you share. Closing it stops sharing; running jobs move elsewhere.
 
+**Installed 0.3.0 or older?** From 0.4.0 on, releases are signed with a new key, so those versions
+cannot update themselves: their update stops safely and the app keeps running. Download and run the
+latest installer once. Your groups and settings stay, and later versions update themselves again.
+
 **Updates** install from inside the app: when a new version is out, an **Update available** note
 appears with what's new and an **Update now** button.
 
@@ -129,11 +140,12 @@ The kit needs a local Docker Engine with the containerd image store and resource
 1. Verify the archive against its SHA-256 file and extract it on the Linux device.
 2. In the extracted folder, run `./ncompute-worker run`. Leave it running while the Python
    runtime loads.
-3. In Ncompute 0.3.0 on the Windows host, open **Groups → Invite a computer** and create a join code.
+3. In the Ncompute app on the Windows host, open **My group → Groups & invites → Invite a device →
+   Linux worker** and create a join code.
 4. On Linux, open a second terminal in the same folder. Run
    `./ncompute-worker join --name "My worker"` and paste the code at the prompt.
-5. Run `./ncompute-worker status` to check readiness. When submitting a job in the Windows app,
-   select the Linux device under **Placement**.
+5. Run `./ncompute-worker status` to check readiness. To send a job to it, choose **Computers →
+   Choose computers** in the job editor and tick the Linux device.
 
 Use `./ncompute-worker pause` to stop sharing and `./ncompute-worker resume` to start again.
 The archive includes setup instructions for starting a worker at boot.
